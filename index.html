@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold signals</title>
+<meta name="theme-color" content="#1b1d22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gold signals">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1013);--ink:light-dark(#17181c,#f1f1ef);--soft:light-dark(#5b5e67,#a5a8b1);--line:light-dark(#dcdde1,#2c2e35);--field:light-dark(#f3f3f5,#1a1c21);--gold:light-dark(#8a6400,#e8b931);--hero:#1b1d22}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,.in{max-width:560px;margin:auto;padding-inline:18px}
+header{background:var(--hero);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 24px;transition:background .3s}
+header.buy{background:#0b6b41}header.sell{background:#a8201a}header.warn{background:#8a5200}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.top button{background:none;border:1px solid #ffffff66;color:#fff;min-height:44px;padding:0 14px;width:auto;font-weight:500}
+h1{font-size:38px;line-height:1.05;margin:26px 0 8px;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:0;font-size:16px;max-width:46ch}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 0}
+.nums dt{font-size:14px;opacity:.85}.nums dd{margin:0;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+header button.main{background:#fff;color:#17181c;margin-top:20px}
+button{font:inherit;font-weight:600;min-height:48px;width:100%;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.quiet{background:var(--field);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{padding:22px 0;border-bottom:1px solid var(--line)}
+h2{font-size:19px;margin:0 0 10px}
+section p{margin:0 0 10px;color:var(--soft)}
+svg{display:block;width:100%;height:230px}svg text{font-size:13px;fill:var(--ink)}
+.times{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.times li{background:var(--field);border-radius:8px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.times li.next{background:var(--gold);color:var(--bg);font-weight:650}
+label{display:block;font-size:15px;margin:0 0 14px}
+input,select{display:block;width:100%;font:inherit;min-height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+#log{list-style:none;margin:0 0 12px;padding:0}
+#log li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.bad{color:light-dark(#a8201a,#ff8d85)}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(520px,calc(100% - 24px));max-height:88dvh;padding:20px}
+dialog::backdrop{background:#000a}dialog button+button{margin-top:10px}
+a{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+</style>
+</head>
+<body>
+<header id="hero"><div class="in">
+  <div class="top"><span id="price">Gold signals</span><button id="openSettings" type="button">Settings</button></div>
+  <h1 id="title">Loading</h1>
+  <p id="why"></p>
+  <dl class="nums" id="nums"></dl>
+  <button class="main" id="act" type="button" hidden></button>
+</div></header>
+<main>
+  <section id="alert" hidden><p class="bad" id="alertText" role="alert" style="margin:0"></p></section>
+  <section id="chartBox" hidden>
+    <h2 id="chartTitle"></h2>
+    <svg id="chart" role="img" aria-labelledby="chartTitle chartText"></svg>
+    <p id="chartText"></p>
+  </section>
+  <section>
+    <h2>When to check</h2>
+    <ul class="times" id="times"></ul>
+    <p>A decision comes only when a 4-hour candle closes, at these times on your phone's clock, Monday to Friday. This app can't notify you, so set alarms. Acting within the next 4 hours is fine. In testing, always missing two of the six daily times cut the profit by about half.</p>
+    <button class="quiet" id="refresh" type="button">Check now</button>
+  </section>
+  <section>
+    <h2>Your trades</h2>
+    <p id="balance"></p>
+    <ul id="log"></ul>
+    <button class="quiet" id="undo" type="button" hidden>Undo last entry</button>
+  </section>
+  <section style="border:0">
+    <h2>What to expect</h2>
+    <p>Tested on gold from 2010 to August 2026 at 1% risk: about 4% a year, a 12% worst drop, 7 in 10 trades lost, and one stretch of 4.4 years without a new high. That may not repeat. You place every trade yourself in MetaTrader 5; this app never touches your money.</p>
+  </section>
+</main>
+
+<dialog id="settings"><form method="dialog" id="settingsForm">
+  <h2>Settings</h2>
+  <label>Twelve Data API key<input id="key" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    <small>Free at <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">twelvedata.com</a>. It stays on this phone and is sent only to Twelve Data.</small></label>
+  <label>Account balance in US dollars<input id="bal" type="number" inputmode="decimal" min="1" step="any" required>
+    <small>For a cent account, still type dollars. Changing this restarts the 15% loss limit.</small></label>
+  <label>Account type<select id="oz"><option value="100">Standard: 1 lot is 100 ounces</option><option value="1">Cent: 1 lot is worth 1 ounce</option><option value="10">Mini: 1 lot is 10 ounces</option></select>
+    <small>Ask your broker if you are not sure. The wrong choice makes trades 10 to 100 times too big or too small.</small></label>
+  <label>Risk per trade, %<input id="risk" type="number" inputmode="decimal" min="0.1" max="2" step="0.1" required></label>
+  <button type="submit" value="save">Save</button><button class="quiet" type="button" data-close>Cancel</button>
+</form></dialog>
+
+<dialog id="trade"><form method="dialog" id="tradeForm">
+  <h2 id="tradeTitle"></h2>
+  <p id="tradeHelp"></p>
+  <label><span id="fillLabel"></span><input id="fill" type="number" inputmode="decimal" min="1" step="any" required></label>
+  <label id="lotsBox">Lots<input id="lots" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+  <p id="stopLine"></p>
+  <button type="submit" value="save">Save</button><button class="quiet" type="button" data-close>Cancel</button>
+</form></dialog>
+
+<script src="strategy.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
